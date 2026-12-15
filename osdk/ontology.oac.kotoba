@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-6612
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.securitiescommoditybrokerage.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6612")
+  (:iri-base "https://itonami.cloud/ns/securities-commodity-brokerage#")
+
+  (class :securities-commodity-brokerage/AccountHolder
+    (:extends [:kotoba/Resource])
+    (:implements [:securities-commodity-brokerage/DomainGovernedArtifact])
+    (:primary-key :securities-commodity-brokerage/entityId)
+    (:required [:securities-commodity-brokerage/entityId :securities-commodity-brokerage/legalName :securities-commodity-brokerage/accountType :securities-commodity-brokerage/riskTolerance :securities-commodity-brokerage/kycCompleted :securities-commodity-brokerage/openedAt])
+    (:invariant "An AccountHolder must have kycCompleted=true before any OrderInstruction can be filed.")
+    (:meaning "governed-entity"))
+
+  (class :securities-commodity-brokerage/OrderInstruction
+    (:extends [:kotoba/Resource])
+    (:implements [:securities-commodity-brokerage/DomainGovernedArtifact])
+    (:primary-key :securities-commodity-brokerage/entityId)
+    (:required [:securities-commodity-brokerage/entityId :securities-commodity-brokerage/instrumentCode :securities-commodity-brokerage/side :securities-commodity-brokerage/quantity :securities-commodity-brokerage/limitPrice :securities-commodity-brokerage/submittedAt])
+    (:invariant "An OrderInstruction must reference exactly one AccountHolder and must have side in {buy, sell}.")
+    (:meaning "directive-entity"))
+
+  (class :securities-commodity-brokerage/TradeExecution
+    (:extends [:kotoba/Resource])
+    (:implements [:securities-commodity-brokerage/DomainGovernedArtifact])
+    (:primary-key :securities-commodity-brokerage/entityId)
+    (:required [:securities-commodity-brokerage/entityId :securities-commodity-brokerage/executionPrice :securities-commodity-brokerage/executedQuantity :securities-commodity-brokerage/venue :securities-commodity-brokerage/settled :securities-commodity-brokerage/executedAt])
+    (:invariant "A TradeExecution must be linked to exactly one OrderInstruction and must have executedQuantity <= quantity of the parent order.")
+    (:meaning "outcome-entity"))
+
+  (class :securities-commodity-brokerage/ComplianceGate
+    (:extends [:kotoba/Resource])
+    (:implements [:securities-commodity-brokerage/DomainGovernedArtifact])
+    (:primary-key :securities-commodity-brokerage/entityId)
+    (:required [:securities-commodity-brokerage/entityId :securities-commodity-brokerage/gateType :securities-commodity-brokerage/passed :securities-commodity-brokerage/reviewerId :securities-commodity-brokerage/evaluatedAt])
+    (:invariant "A TradeExecution cannot be created unless its linked ComplianceGate has passed=true.")
+    (:meaning "control-entity"))
+
+  (class :securities-commodity-brokerage/BrokeragePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:securities-commodity-brokerage/DomainGovernedArtifact])
+    (:primary-key :securities-commodity-brokerage/entityId)
+    (:required [:securities-commodity-brokerage/entityId :securities-commodity-brokerage/phaseName :securities-commodity-brokerage/status :securities-commodity-brokerage/enteredAt :securities-commodity-brokerage/exitedAt])
+    (:invariant "BrokeragePhase status transitions must follow the order: intake -> gate -> file -> execute -> settle.")
+    (:meaning "lifecycle-entity"))
+
+  (class :securities-commodity-brokerage/CorporateIntelRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:securities-commodity-brokerage/DomainGovernedArtifact])
+    (:primary-key :securities-commodity-brokerage/entityId)
+    (:required [:securities-commodity-brokerage/entityId :securities-commodity-brokerage/subjectName :securities-commodity-brokerage/creditScore :securities-commodity-brokerage/sanctionsFlag :securities-commodity-brokerage/lastUpdated])
+    (:invariant "A CorporateIntelRecord with sanctionsFlag=true must block any new OrderInstruction for the linked AccountHolder.")
+    (:meaning "enrichment-entity"))
+
+  (relation :securities-commodity-brokerage/holdsAccount
+    (:from :securities-commodity-brokerage/AccountHolder)
+    (:to :securities-commodity-brokerage/OrderInstruction)
+    (:foreign-key :securities-commodity-brokerage/entityId))
+
+  (relation :securities-commodity-brokerage/fillsOrder
+    (:from :securities-commodity-brokerage/OrderInstruction)
+    (:to :securities-commodity-brokerage/TradeExecution)
+    (:foreign-key :securities-commodity-brokerage/entityId))
+
+  (relation :securities-commodity-brokerage/gatesExecution
+    (:from :securities-commodity-brokerage/ComplianceGate)
+    (:to :securities-commodity-brokerage/TradeExecution)
+    (:foreign-key :securities-commodity-brokerage/entityId))
+
+  (relation :securities-commodity-brokerage/tracksPhase
+    (:from :securities-commodity-brokerage/BrokeragePhase)
+    (:to :securities-commodity-brokerage/OrderInstruction)
+    (:foreign-key :securities-commodity-brokerage/entityId))
+
+  (relation :securities-commodity-brokerage/informsSuitability
+    (:from :securities-commodity-brokerage/CorporateIntelRecord)
+    (:to :securities-commodity-brokerage/AccountHolder)
+    (:foreign-key :securities-commodity-brokerage/entityId))
+
+  (action :securities-commodity-brokerage/open-account
+    (:target :securities-commodity-brokerage/AccountHolder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new brokerage account holder record and initiate KYC verification."))
+
+  (action :securities-commodity-brokerage/file-order
+    (:target :securities-commodity-brokerage/OrderInstruction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new buy or sell order instruction linked to an account holder."))
+
+  (action :securities-commodity-brokerage/execute-trade
+    (:target :securities-commodity-brokerage/TradeExecution)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a trade execution against a filled order instruction."))
+
+  (action :securities-commodity-brokerage/evaluate-compliance
+    (:target :securities-commodity-brokerage/ComplianceGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run a compliance gate check and record the pass/fail outcome."))
+
+  (action :securities-commodity-brokerage/advance-phase
+    (:target :securities-commodity-brokerage/BrokeragePhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition the brokerage lifecycle to the next phase."))
+
+  (action :securities-commodity-brokerage/refresh-intelligence
+    (:target :securities-commodity-brokerage/CorporateIntelRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a data refresh for a corporate intelligence record."))
+
+)
