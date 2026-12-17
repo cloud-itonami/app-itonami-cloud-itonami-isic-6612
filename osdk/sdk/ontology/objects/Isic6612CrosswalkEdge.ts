@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AccountHolder } from './AccountHolder.js';
-import type { TradeExecution } from './TradeExecution.js';
-import type { BrokeragePhase } from './BrokeragePhase.js';
+import type { Isic6612ConceptNode } from './Isic6612ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace OrderInstruction {
+export namespace Isic6612CrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'instrumentCode'
-    | 'limitPrice'
-    | 'quantity'
-    | 'side'
-    | 'submittedAt'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly accountHolder: $SingleLinkAccessor<AccountHolder>;
-    readonly brokeragePhase: $SingleLinkAccessor<BrokeragePhase>;
-    readonly tradeExecutions: TradeExecution.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic6612ConceptNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,15 +58,15 @@ export namespace OrderInstruction {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -72,33 +82,33 @@ export namespace OrderInstruction {
     /**
      *   property status: active
      *
-     *   display name: 'InstrumentCode'
+     *   display name: 'MappingRelation'
      */
-    readonly instrumentCode: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LimitPrice'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly limitPrice: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Quantity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly quantity: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Side'
+     *   display name: 'TargetConceptCode'
      */
-    readonly side: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,35 +124,35 @@ export namespace OrderInstruction {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<OrderInstruction, OrderInstruction.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic6612CrosswalkEdge, Isic6612CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof OrderInstruction.Props = keyof OrderInstruction.Props,
-  > = $Osdk.Instance<OrderInstruction, OPTIONS, K>;
+    K extends keyof Isic6612CrosswalkEdge.Props = keyof Isic6612CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic6612CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof OrderInstruction.Props = keyof OrderInstruction.Props,
+    K extends keyof Isic6612CrosswalkEdge.Props = keyof Isic6612CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface OrderInstruction extends $ObjectTypeDefinition {
+export interface Isic6612CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'OrderInstruction';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic6612CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: OrderInstruction.ObjectSet;
-    props: OrderInstruction.Props;
-    linksType: OrderInstruction.Links;
-    strictProps: OrderInstruction.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'OrderInstruction';
-    description: 'A directive to buy or sell a security or commodity contract on behalf of an account holder.';
-    displayName: 'Order Instruction';
+    objectSet: Isic6612CrosswalkEdge.ObjectSet;
+    props: Isic6612CrosswalkEdge.Props;
+    linksType: Isic6612CrosswalkEdge.Links;
+    strictProps: Isic6612CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic6612CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-6612 concepts to external registries.';
+    displayName: 'ISIC-6612 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,20 +160,30 @@ export interface OrderInstruction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      accountHolder: $ObjectMetadata.Link<AccountHolder, false>;
-      brokeragePhase: $ObjectMetadata.Link<BrokeragePhase, false>;
-      tradeExecutions: $ObjectMetadata.Link<TradeExecution, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic6612ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +193,15 @@ export interface OrderInstruction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,33 +217,33 @@ export interface OrderInstruction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstrumentCode'
+       *   display name: 'MappingRelation'
        */
-      instrumentCode: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LimitPrice'
+       *   display name: 'OntologyVerificationState'
        */
-      limitPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Quantity'
+       *   display name: 'RepositoryAnchorId'
        */
-      quantity: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Side'
+       *   display name: 'TargetConceptCode'
        */
-      side: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'TargetSchemeCode'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,21 +257,21 @@ export interface OrderInstruction extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.OrderInstruction';
+    rid: 'ri.Isic6612CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const OrderInstruction = {
+export const Isic6612CrosswalkEdge = {
   type: 'object',
-  apiName: 'OrderInstruction',
+  apiName: 'Isic6612CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.OrderInstruction',
+    rid: 'ri.Isic6612CrosswalkEdge',
   },
-} satisfies OrderInstruction & { internalDoNotUseMetadata: { rid: string } } as OrderInstruction;
+} satisfies Isic6612CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic6612CrosswalkEdge;
